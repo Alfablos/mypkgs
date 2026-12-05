@@ -33,6 +33,8 @@
         packages.openKnowledgeDesktop = pkgs.callPackage ./openknowledge/desktop.nix { };
 
         packages.openKnowledgeCli = pkgs.callPackage ./openknowledge/cli.nix { };
+
+        packages.skills-manager = pkgs.callPackage ./skills-manager.nix { };
       }
     );
 }
