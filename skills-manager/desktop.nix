@@ -1,8 +1,8 @@
 {
   lib,
   stdenv,
+  callPackage,
   rustPlatform,
-  fetchFromGitHub,
   fetchNpmDeps,
   cargo-tauri,
   nodejs,
@@ -17,20 +17,13 @@
   libayatana-appindicator,
   webkitgtk_4_1,
 }:
+let
+  common = callPackage ./common.nix { };
+in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "skills-manager";
-  version = "1.45.0";
-
-  src = fetchFromGitHub {
-    owner = "xingkongliang";
-    repo = "skills-manager";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-hgeJ2QleYSwcvG7CJw3XJ3r4Ns+bda/j1DsON5ZQmno=";
-  };
-
-  cargoRoot = "src-tauri";
-  buildAndTestSubdir = finalAttrs.cargoRoot;
-  cargoHash = "sha256-HFOQuFp6y3KlHvEt7nGrszVO9NAt5Sogg2fKKs6iF0M=";
+  inherit (common) version src cargoRoot cargoHash;
+  buildAndTestSubdir = common.cargoRoot;
 
   npmDeps = fetchNpmDeps {
     name = "${finalAttrs.pname}-${finalAttrs.version}-npm-deps";
@@ -79,17 +72,17 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # Tests touch $HOME, the keyring and the network.
   doCheck = false;
 
-  # cargo-tauri.hook installs only the GUI from the .deb bundle.
+  # cargo-tauri.hook installs only the GUI from the .deb bundle. The app is
+  # meant to ship with its CLI (it publishes a copy to ~/.skills-manager/bin
+  # for agents to call), so install it here too. Headless hosts should use
+  # ./cli.nix instead, which has no GUI libraries in its closure.
   postInstall = ''
     install -Dm755 target/${stdenv.hostPlatform.rust.cargoShortTarget}/release/skills-manager-cli \
       -t "$out/bin"
   '';
 
-  meta = {
+  meta = common.meta // {
     description = "Desktop app to manage AI agent skills across coding tools";
-    homepage = "https://github.com/xingkongliang/skills-manager";
-    changelog = "https://github.com/xingkongliang/skills-manager/releases/tag/v${finalAttrs.version}";
-    license = lib.licenses.mit;
     mainProgram = "skills-manager";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };

@@ -34,7 +34,8 @@
 
         packages.openKnowledgeCli = pkgs.callPackage ./openknowledge/cli.nix { };
 
-        packages.skills-manager = pkgs.callPackage ./skills-manager.nix { };
+        packages.skills-manager = pkgs.callPackage ./skills-manager/desktop.nix { };
+        packages.skills-manager-cli = pkgs.callPackage ./skills-manager/cli.nix { };
       }
     );
 }
